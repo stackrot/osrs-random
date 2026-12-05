@@ -109,12 +109,12 @@ fn load_from(
                 if let Some(path) = path
                     && let Err(error) = write_cache(path, &cache)
                 {
-                    eprintln!("Could not cache catalogue: {error}");
+                    eprintln!("Could not cache catalogue: {error:#}");
                 }
                 return Ok(cache.catalog);
             }
             Err(error) if refresh => return Err(error),
-            Err(error) => eprintln!("Could not refresh catalogue: {error}"),
+            Err(error) => eprintln!("Could not refresh catalogue: {error:#}"),
         }
     }
     if let Some(cache) = cached {

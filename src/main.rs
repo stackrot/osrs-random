@@ -128,7 +128,7 @@ fn offer_update() -> Result<bool> {
             }
         }
         Ok(None) => {}
-        Err(error) => eprintln!("Could not check for updates: {error}"),
+        Err(error) => eprintln!("Could not check for updates: {error:#}"),
     }
     Ok(false)
 }
