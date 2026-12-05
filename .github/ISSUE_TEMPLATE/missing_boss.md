@@ -3,7 +3,6 @@ name: Boss or Skill Data Problem
 about: Report missing, miscategorised or stale live data
 title: '[DATA] '
 labels: bug
-assignees: stackrot
 ---
 
 ## Missing or Incorrect Entry
