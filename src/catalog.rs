@@ -93,11 +93,11 @@ fn load_from(
     fetch: impl FnOnce() -> Result<Catalog>,
 ) -> Result<Catalog> {
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
-    let cached = path.and_then(read_cache);
-    if let Some(cache) = &cached
-        && (offline || (!refresh && is_fresh(cache.fetched_at, now)))
+    let mut cached = path.and_then(read_cache);
+    if let Some(cache) =
+        cached.take_if(|cache| offline || (!refresh && is_fresh(cache.fetched_at, now)))
     {
-        return Ok(cached.context("Missing cache")?.catalog);
+        return Ok(cache.catalog);
     }
     if !offline {
         match fetch() {

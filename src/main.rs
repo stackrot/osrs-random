@@ -58,7 +58,12 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<()> {
+    let load = || catalog::load(false, cli.offline);
     match cli.command {
+        Some(Commands::Boss { exclusions }) => generate_boss(&load()?, &exclusions)?,
+        Some(Commands::Skill) => generate_skill(&load()?)?,
+        Some(Commands::ListBosses) => list_bosses(&load()?),
+        Some(Commands::ListSkills) => list_skills(&load()?),
         Some(Commands::Version) => show_version(),
         Some(Commands::Update { check }) => {
             if cli.offline {
@@ -76,16 +81,6 @@ fn run(cli: Cli) -> Result<()> {
                 catalog.bosses.values().map(Vec::len).sum::<usize>(),
                 catalog.skills.len()
             );
-        }
-        Some(command) => {
-            let catalog = catalog::load(false, cli.offline)?;
-            match command {
-                Commands::Boss { exclusions } => generate_boss(&catalog, &exclusions)?,
-                Commands::Skill => generate_skill(&catalog)?,
-                Commands::ListBosses => list_bosses(&catalog),
-                Commands::ListSkills => println!("{}", catalog.skills.join(", ")),
-                _ => unreachable!(),
-            }
         }
         None if io::stdin().is_terminal() && io::stdout().is_terminal() => {
             interactive_menu(cli.offline)?;
@@ -185,10 +180,10 @@ fn menu_action(input: &str, offline: bool, catalog: &mut Option<Catalog>) -> Res
         }
         "6" | "7" => bail!("This option requires a network connection"),
         "1" | "2" | "3" | "8" => {
-            if catalog.is_none() {
-                *catalog = Some(catalog::load(false, offline)?);
-            }
-            let catalog = catalog.as_ref().context("Missing catalogue")?;
+            let catalog = match catalog {
+                Some(catalog) => catalog,
+                None => catalog.insert(catalog::load(false, offline)?),
+            };
             match input {
                 "1" => {
                     if let Some(exclusions) = read_exclusions(catalog)? {
@@ -197,7 +192,7 @@ fn menu_action(input: &str, offline: bool, catalog: &mut Option<Catalog>) -> Res
                 }
                 "2" => generate_skill(catalog)?,
                 "3" => list_bosses(catalog),
-                _ => println!("{}", catalog.skills.join(", ")),
+                _ => list_skills(catalog),
             }
         }
         _ => println!("Invalid option. Please try again."),
@@ -290,6 +285,10 @@ fn list_bosses(catalog: &Catalog) {
         }
         println!();
     }
+}
+
+fn list_skills(catalog: &Catalog) {
+    println!("{}", catalog.skills.join(", "));
 }
 
 #[cfg(test)]
