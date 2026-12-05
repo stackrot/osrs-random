@@ -109,6 +109,9 @@ fn load_from(
                 if let Some(path) = path
                     && let Err(error) = write_cache(path, &cache)
                 {
+                    if refresh {
+                        return Err(error.context("Could not cache catalogue"));
+                    }
                     eprintln!("Could not cache catalogue: {error:#}");
                 }
                 return Ok(cache.catalog);
@@ -345,6 +348,16 @@ mod tests {
         load_from(Some(&path), false, true, || panic!("Unexpected fetch")).unwrap();
         load_from(Some(&path), true, false, || Ok(bundled())).unwrap();
         assert!(read_cache(&path).is_some());
+    }
+
+    #[test]
+    fn refresh_fails_when_the_cache_cannot_be_written() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("file");
+        fs::write(&file, "").unwrap();
+        let path = file.join("cache.json");
+        assert!(load_from(Some(&path), true, false, || Ok(bundled())).is_err());
+        load_from(Some(&path), false, false, || Ok(bundled())).unwrap();
     }
 
     #[test]
