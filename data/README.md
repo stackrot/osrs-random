@@ -14,7 +14,13 @@ Live data and a validated local cache take precedence.
   excluding Overall and activities. RuneScape is a trademark of Jagex Ltd.
 
 To regenerate the snapshot using the application's validated parser, run
-`cargo run --locked -- refresh-data` and copy the `catalog` object from the
-resulting cache JSON into `data/catalog.json`. Check the changes and update the
-snapshot date here. Normal data updates do not require refreshing this fallback
+`cargo run --locked -- refresh-data`, then copy the `catalog` object from the
+cache it writes into `data/catalog.json`. On Linux, with the default cache
+directory:
+
+```sh
+jq .catalog ~/.cache/osrs-random/catalog-v1.json > data/catalog.json
+```
+
+Check the changes and update the snapshot date here. Normal data updates do not require refreshing this fallback
 or releasing a new application build.
