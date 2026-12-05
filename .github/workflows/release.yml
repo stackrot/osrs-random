@@ -23,6 +23,9 @@ concurrency:
 
 jobs:
   prepare:
+    # A manual run from another branch would publish it as the latest
+    # release, which every installed copy then offers to install.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.release.outputs.tag }}
