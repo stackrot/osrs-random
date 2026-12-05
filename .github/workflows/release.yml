@@ -59,6 +59,9 @@ jobs:
           toolchain: stable
           target: ${{ matrix.target }}
           components: rustfmt, clippy
+          # The cache key ignores --target, so a target change would
+          # keep restoring the old target's build.
+          cache-key: ${{ matrix.target }}
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets --target ${{ matrix.target }} -- -D warnings
       - run: cargo test --locked --target ${{ matrix.target }}
