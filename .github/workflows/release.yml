@@ -4,9 +4,9 @@ on:
   push:
     branches: [master]
     # Only files that can change the release zips cut a new release. A
-    # change to a workflow builds the same zips, so it doesn't: CI checks
-    # it, and a release workflow change that needs a rebuild is a manual
-    # dispatch.
+    # change to a workflow builds the same zips, so it doesn't. CI only
+    # covers the checkout and toolchain actions, so a break in packaging
+    # or publishing shows up at the next release or manual dispatch.
     paths:
       - src/**
       - data/**
