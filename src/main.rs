@@ -133,9 +133,13 @@ fn offer_update() -> Result<bool> {
             if read_input()?
                 .is_some_and(|input| matches!(input.to_ascii_lowercase().as_str(), "y" | "yes"))
             {
-                update::install(&release)?;
-                pause()?;
-                return Ok(true);
+                match update::install(&release) {
+                    Ok(()) => {
+                        pause()?;
+                        return Ok(true);
+                    }
+                    Err(error) => eprintln!("Could not install the update: {error:#}"),
+                }
             }
         }
         Ok(None) => {}
