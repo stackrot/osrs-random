@@ -17,3 +17,11 @@ fn output_stops_quietly_when_the_reader_closes_the_pipe() {
         assert!(output.status.success(), "{command}: {errors}");
     }
 }
+
+#[cfg(all(windows, target_env = "msvc"))]
+#[test]
+fn windows_build_needs_no_visual_cpp_runtime() {
+    let binary = std::fs::read(BINARY).unwrap();
+    let runtime = b"VCRUNTIME140";
+    assert!(!binary.windows(runtime.len()).any(|bytes| bytes == runtime));
+}

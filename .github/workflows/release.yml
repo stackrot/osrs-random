@@ -11,6 +11,7 @@ on:
       - src/**
       - data/**
       - build.rs
+      - .cargo/**
       - Cargo.toml
       - Cargo.lock
       - LICENSE
@@ -87,6 +88,8 @@ jobs:
           if os.environ["BUILD_TARGET"].endswith("-linux-musl"):
               kind = subprocess.check_output(["file", "-b", str(binary)], text=True)
               assert "static" in kind and "dynamic" not in kind, kind
+          else:
+              assert b"VCRUNTIME140" not in binary.read_bytes(), "needs the Visual C++ runtime"
           version = subprocess.check_output([str(binary), "version"], text=True)
           assert os.environ["OSRS_RANDOM_RELEASE_TAG"] in version, version
           subprocess.run([str(binary), "--offline", "skill"], check=True)
