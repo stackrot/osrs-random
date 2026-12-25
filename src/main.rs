@@ -50,11 +50,20 @@ enum Commands {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    if let Err(error) = run(cli) {
-        eprintln!("{error:#}");
-        return ExitCode::FAILURE;
+    match run(cli) {
+        Err(error) if !is_broken_pipe(&error) => {
+            eprintln!("{error:#}");
+            ExitCode::FAILURE
+        }
+        _ => ExitCode::SUCCESS,
     }
-    ExitCode::SUCCESS
+}
+
+// The reader of our output, such as `head`, can stop before we do.
+fn is_broken_pipe(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<io::Error>()
+        .is_some_and(|error| error.kind() == io::ErrorKind::BrokenPipe)
 }
 
 fn run(cli: Cli) -> Result<()> {
@@ -62,9 +71,9 @@ fn run(cli: Cli) -> Result<()> {
     match cli.command {
         Some(Commands::Boss { exclusions }) => generate_boss(&load()?, &exclusions)?,
         Some(Commands::Skill) => generate_skill(&load()?)?,
-        Some(Commands::ListBosses) => list_bosses(&load()?),
-        Some(Commands::ListSkills) => list_skills(&load()?),
-        Some(Commands::Version) => show_version(),
+        Some(Commands::ListBosses) => list_bosses(&load()?)?,
+        Some(Commands::ListSkills) => list_skills(&load()?)?,
+        Some(Commands::Version) => show_version()?,
         Some(Commands::Update { check }) => {
             if cli.offline {
                 bail!("Updating requires a network connection; remove --offline");
@@ -93,11 +102,13 @@ fn run(cli: Cli) -> Result<()> {
     Ok(())
 }
 
-fn show_version() {
-    println!("OSRS Random Generator v{}", env!("CARGO_PKG_VERSION"));
+fn show_version() -> io::Result<()> {
+    let mut out = io::stdout().lock();
+    writeln!(out, "OSRS Random Generator v{}", env!("CARGO_PKG_VERSION"))?;
     if let Some(tag) = update::RELEASE_TAG {
-        println!("Release: {tag}");
+        writeln!(out, "Release: {tag}")?;
     }
+    Ok(())
 }
 
 fn update_command(check: bool) -> Result<bool> {
@@ -172,7 +183,7 @@ fn interactive_menu(offline: bool) -> Result<()> {
 
 fn menu_action(input: &str, offline: bool, catalog: &mut Option<Catalog>) -> Result<bool> {
     match input {
-        "4" => show_version(),
+        "4" => show_version()?,
         "6" if !offline => return update_command(false),
         "7" if !offline => {
             *catalog = Some(catalog::load(true, false)?);
@@ -191,8 +202,8 @@ fn menu_action(input: &str, offline: bool, catalog: &mut Option<Catalog>) -> Res
                     }
                 }
                 "2" => generate_skill(catalog)?,
-                "3" => list_bosses(catalog),
-                _ => list_skills(catalog),
+                "3" => list_bosses(catalog)?,
+                _ => list_skills(catalog)?,
             }
         }
         _ => println!("Invalid option. Please try again."),
@@ -277,18 +288,20 @@ fn generate_boss(catalog: &Catalog, exclusions: &[String]) -> Result<()> {
     Ok(())
 }
 
-fn list_bosses(catalog: &Catalog) {
+fn list_bosses(catalog: &Catalog) -> io::Result<()> {
+    let mut out = io::stdout().lock();
     for (category, bosses) in &catalog.bosses {
-        println!("{category}:");
+        writeln!(out, "{category}:")?;
         for boss in bosses {
-            println!("  {boss}");
+            writeln!(out, "  {boss}")?;
         }
-        println!();
+        writeln!(out)?;
     }
+    Ok(())
 }
 
-fn list_skills(catalog: &Catalog) {
-    println!("{}", catalog.skills.join(", "));
+fn list_skills(catalog: &Catalog) -> io::Result<()> {
+    writeln!(io::stdout(), "{}", catalog.skills.join(", "))
 }
 
 #[cfg(test)]
