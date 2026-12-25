@@ -4,7 +4,7 @@ const BINARY: &str = env!("CARGO_BIN_EXE_osrs-random");
 
 #[test]
 fn output_stops_quietly_when_the_reader_closes_the_pipe() {
-    for command in ["list-bosses", "list-skills", "version"] {
+    for command in ["boss", "skill", "list-bosses", "list-skills", "version"] {
         let (reader, writer) = std::io::pipe().unwrap();
         drop(reader);
         let output = Command::new(BINARY)

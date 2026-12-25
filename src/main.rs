@@ -259,7 +259,7 @@ fn generate_skill(catalog: &Catalog) -> Result<()> {
         .skills
         .choose(&mut rand::rng())
         .context("No skills available")?;
-    println!("{skill}");
+    writeln!(io::stdout(), "{skill}")?;
     Ok(())
 }
 
@@ -288,7 +288,7 @@ fn generate_boss(catalog: &Catalog, exclusions: &[String]) -> Result<()> {
     let boss = bosses
         .choose(&mut rand::rng())
         .context("No bosses in category")?;
-    println!("{category}: {boss}");
+    writeln!(io::stdout(), "{category}: {boss}")?;
     Ok(())
 }
 
