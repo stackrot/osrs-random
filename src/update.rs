@@ -225,10 +225,12 @@ mod tests {
         verify_download(&asset, b"archive").unwrap();
         assert!(verify_download(&asset, b"changed").is_err());
         assert!(verify_download(&asset, b"short").is_err());
+        asset.digest = None;
+        assert!(validate_asset(&asset, "v1.2.0").is_err());
+        assert!(verify_download(&asset, b"archive").is_err());
+        asset.digest = Some(checksum(b"archive"));
         asset.browser_download_url = "https://example.com/archive.zip".into();
         assert!(validate_asset(&asset, "v1.2.0").is_err());
-        asset.digest = None;
-        assert!(verify_download(&asset, b"archive").is_err());
     }
 
     #[test]
