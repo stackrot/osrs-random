@@ -219,7 +219,15 @@ mod tests {
     }
 
     #[test]
-    fn rejects_missing_digests_foreign_urls_and_tampered_downloads() {
+    fn rejects_missing_digest_before_and_after_download() {
+        let mut asset = asset(b"archive");
+        asset.digest = None;
+        assert!(validate_asset(&asset, "v1.2.0").is_err());
+        assert!(verify_download(&asset, b"archive").is_err());
+    }
+
+    #[test]
+    fn rejects_foreign_urls_and_tampered_downloads() {
         let mut asset = asset(b"archive");
         validate_asset(&asset, "v1.2.0").unwrap();
         verify_download(&asset, b"archive").unwrap();
